@@ -35,6 +35,7 @@ export function GoogleSignInButton({
   const containerRef = useRef<HTMLDivElement>(null);
   const callbackRef = useRef(onCredential);
   const [status, setStatus] = useState('');
+  const [requested, setRequested] = useState(false);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
@@ -43,9 +44,15 @@ export function GoogleSignInButton({
   }, [onCredential]);
 
   useEffect(() => {
-    if (!clientId || !containerRef.current) return;
+    if (!clientId || !requested || !containerRef.current) return;
     const container = containerRef.current;
-    const script = document.getElementById('google-identity-services');
+    let script = document.getElementById('google-identity-services') as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = 'google-identity-services';
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+    }
     const render = () => {
       if (!containerRef.current) return;
       if (!initializeGoogleButton(clientId, container)) {
@@ -55,17 +62,25 @@ export function GoogleSignInButton({
       }
     };
 
+    const failed = () => setStatus('Google giriş bileşeni yüklenemedi. Sayfayı yenileyin.');
     if (window.google) render();
-    else script?.addEventListener('load', render, { once: true });
+    else {
+      script.addEventListener('load', render, { once: true });
+      script.addEventListener('error', failed, { once: true });
+      if (!script.isConnected) document.head.appendChild(script);
+    }
     return () => {
       script?.removeEventListener('load', render);
+      script?.removeEventListener('error', failed);
       container.replaceChildren();
     };
-  }, [clientId]);
+  }, [clientId, requested]);
 
   if (!clientId) return null;
   return (
     <div className={disabled ? 'pointer-events-none opacity-60' : ''}>
+      {!requested && <button type="button" className="btn-secondary w-full" disabled={disabled}
+        onClick={() => setRequested(true)}>Google ile devam et</button>}
       <div ref={containerRef} className="flex min-h-10 justify-center" aria-label="Google ile devam et" />
       {status && <p className="mt-2 text-center text-xs text-amber-300" role="status">{status}</p>}
     </div>

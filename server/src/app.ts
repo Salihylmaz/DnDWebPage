@@ -19,6 +19,10 @@ import skillsRouter from './routes/skills';
 import creaturesRouter from './routes/creatures';
 import combatRouter from './routes/combat';
 import logbookRouter from './routes/logbook';
+import privacyRouter from './routes/privacy';
+import { authenticate } from './middleware/authenticate';
+import { requirePrivacyNotice } from './middleware/requirePrivacyNotice';
+import { PRIVACY_NOTICE_VERSION } from './lib/privacy';
 
 export function createApp() {
   const app = express();
@@ -43,6 +47,8 @@ export function createApp() {
 
   // ── Routers ───────────────────────────────────────────────────────────────
   app.use('/api/auth', authRouter);
+  app.use('/api/privacy', privacyRouter);
+  app.use('/api/sessions', authenticate, requirePrivacyNotice);
   app.use('/api/sessions', sessionsRouter);   // Step 3 ✓
   app.use('/api/sessions', itemsRouter);       // Step 4 ✓
   app.use('/api/sessions', charactersRouter);  // Step 5 ✓
@@ -99,8 +105,11 @@ export function createSocketServer(httpServer: ReturnType<typeof createServer>, 
       }
 
       const payload = verifyToken(decodeURIComponent(token));
-      const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: { id: true } });
-      if (!user) {
+      const user = await prisma.user.findUnique({
+        where: { id: payload.userId },
+        select: { id: true, privacyNoticeVersion: true, deletionRequestedAt: true },
+      });
+      if (!user || user.deletionRequestedAt || user.privacyNoticeVersion !== PRIVACY_NOTICE_VERSION) {
         next(new Error('unauthorized'));
         return;
       }
@@ -112,6 +121,7 @@ export function createSocketServer(httpServer: ReturnType<typeof createServer>, 
   });
 
   io.on('connection', (socket) => {
+    socket.join(`privacy-user:${socket.data.userId}`);
     console.log(`[Socket.IO] Client connected: ${socket.id}`);
 
     // Client joins a session room to receive realtime updates

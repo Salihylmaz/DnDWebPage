@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { PrivacyNotice } from '../components/PrivacyLink';
 
 export default function RegisterPage() {
   const { register, googleLogin } = useAuth();
@@ -60,6 +61,7 @@ export default function RegisterPage() {
           <h2 className="text-lg font-semibold text-white">Yeni hesap oluştur</h2>
           <p className="mb-5 mt-1 text-sm text-gray-400">E-posta adresini doğrulaman gerekecek.</p>
 
+          <PrivacyNotice />
           <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
 
           {import.meta.env.VITE_GOOGLE_CLIENT_ID && (

@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
@@ -12,6 +12,10 @@ import WorkspacePage from './pages/WorkspacePage';
 import CombatPage from './pages/CombatPage';
 import LogbookPage from './pages/LogbookPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
+import PrivacyPage from './pages/PrivacyPage';
+import PrivacyLink from './components/PrivacyLink';
+import HomePage from './pages/HomePage';
+import PrivacyActionsPage from './pages/PrivacyActionsPage';
 
 export default function App() {
   return (
@@ -21,6 +25,10 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/kvkk" element={<PrivacyPage />} />
+        <Route path="/gizlilik-islemleri" element={
+          <ProtectedRoute skipPrivacyNotice><PrivacyActionsPage /></ProtectedRoute>
+        } />
 
         {/* Protected routes */}
         <Route
@@ -88,8 +96,7 @@ export default function App() {
           }
         />
 
-        {/* Redirect root to dashboard */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<HomePage />} />
 
         {/* 404 fallback */}
         <Route
@@ -103,6 +110,9 @@ export default function App() {
           }
         />
       </Routes>
+      <footer className="px-4 py-4 text-center text-sm text-gray-400">
+        <PrivacyLink />
+      </footer>
     </AuthProvider>
   );
 }

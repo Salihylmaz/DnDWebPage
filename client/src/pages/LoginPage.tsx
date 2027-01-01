@@ -2,6 +2,7 @@ import { useCallback, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { PrivacyNotice } from '../components/PrivacyLink';
 
 function safeReturnPath(pathname: unknown): string {
   if (typeof pathname !== 'string' || !pathname.startsWith('/') || pathname.startsWith('//') || pathname.includes('\\')) {
@@ -84,6 +85,7 @@ export default function LoginPage() {
           <h2 className="text-lg font-semibold text-white">Giriş Yap</h2>
           <p className="mb-5 mt-1 text-sm text-gray-400">Macerana kaldığın yerden devam et.</p>
 
+          <PrivacyNotice />
           <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
 
           {import.meta.env.VITE_GOOGLE_CLIENT_ID && (

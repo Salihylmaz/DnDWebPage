@@ -19,6 +19,9 @@ model User {
   googleId        String?                  @unique
   emailVerifiedAt DateTime?
   createdAt       DateTime                 @default(now())
+  privacyNoticeVersion String?
+  privacyNoticeSeenAt DateTime?
+  deletionRequestedAt DateTime?
 
   // Sessions where this user is the DM
   dmSessions  Session[]       @relation("DMSessions")
@@ -26,6 +29,36 @@ model User {
   memberships SessionMember[]
   characters  Character[]
   emailVerificationTokens EmailVerificationToken[]
+  privacyRequests PrivacyRequest[]
+}
+
+enum PrivacyRequestStatus {
+  PENDING
+  PROCESSED
+  RESPONDED
+  CANCELLED
+}
+
+model PrivacyRequest {
+  id          String               @id @default(uuid())
+  userId      String?
+  user        User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  requestedAt DateTime             @default(now())
+  dueAt       DateTime
+  status      PrivacyRequestStatus @default(PENDING)
+  processedAt DateTime?
+  respondedAt DateTime?
+  outcome     String?
+
+  @@index([status, dueAt])
+  @@index([userId])
+}
+
+// Records completed erasure operations without retaining account identifiers.
+model PrivacyErasureRecord {
+  id          String   @id @default(uuid())
+  completedAt DateTime @default(now())
+  operation   String
 }
 
 model EmailVerificationToken {

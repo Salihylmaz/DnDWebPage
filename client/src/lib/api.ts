@@ -20,6 +20,10 @@ async function apiFetch<T>(
   const body = await res.json() as ApiSuccess<T> | ApiError;
 
   if (!res.ok) {
+    if ((body as { code?: string }).code === 'PRIVACY_NOTICE_REQUIRED' &&
+        window.location.pathname !== '/gizlilik-islemleri') {
+      window.location.assign('/gizlilik-islemleri');
+    }
     const message = (body as ApiError).error ?? 'Bir hata oluştu';
     const err = new Error(message) as Error & { status: number };
     err.status = res.status;
@@ -63,6 +67,22 @@ export const authApi = {
     apiFetch<{ message: string }>('/auth/logout', { method: 'POST' }),
 
   me: () => apiFetch<User>('/auth/me'),
+};
+
+export interface PrivacyStatus {
+  currentVersion: string;
+  privacyNoticeVersion: string | null;
+  privacyNoticeSeenAt: string | null;
+  deletionRequestedAt: string | null;
+}
+
+export const privacyApi = {
+  status: () => apiFetch<PrivacyStatus>('/privacy'),
+  acknowledge: (version: string) => apiFetch<PrivacyStatus>('/privacy/acknowledge', {
+    method: 'POST', body: JSON.stringify({ version }),
+  }),
+  requestDeletion: () => apiFetch<PrivacyStatus>('/privacy/deletion-request', { method: 'POST' }),
+  cancelDeletion: () => apiFetch<PrivacyStatus>('/privacy/deletion-request', { method: 'DELETE' }),
 };
 
 // ── Session endpoints ─────────────────────────────────────────────────────────
